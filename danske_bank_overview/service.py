@@ -28,11 +28,11 @@ def default_workspace_dir(repo_root: Path) -> Path:
         return repo_root
     if os.name == "nt":
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-        return base / "DanskeBankOverview"
+        return base / "Hojte" / "DanskeBankOverview"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "DanskeBankOverview"
+        return Path.home() / "Library" / "Application Support" / "Hojte" / "DanskeBankOverview"
     base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return base / "danske-bank-overview"
+    return base / "hojte" / "danske-bank-overview"
 
 
 def _sanitize_csv_name(filename: str) -> str:

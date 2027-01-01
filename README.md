@@ -29,7 +29,7 @@ A single calendar month with balance reconciliation, category breakdown strip, a
 - **Not spent = saved.** What you set aside is simply `salary − spending`, regardless of which account the money sits in. Transfers to/from savings and investment accounts are shown separately so moving money between your own accounts never skews the number.
 - **Reconciled to the running balance.** Every calendar month is checked against the account's starting and ending balance in exact øre:
   `balance_start + salary + extra + excluded − savings_moved − spend == balance_end`
-- **Private by design.** Runs strictly on `127.0.0.1` with zero external scripts, fonts, analytics, or network calls. Your statements and config are stored in your OS app-data folder (`%APPDATA%\DanskeBankOverview` on Windows), completely outside the git repository.
+- **Private by design.** Runs strictly on `127.0.0.1` with zero external scripts, fonts, analytics, or network calls. Your statements and config are stored in your OS app-data folder (`%APPDATA%\Hojte\DanskeBankOverview` on Windows), completely outside the git repository.
 
 ## Quick start
 
@@ -47,9 +47,9 @@ Open `http://127.0.0.1:8765` in a desktop browser.
 ## Where your data lives
 
 By default, DanskeBankOverview stores your personal files outside the repository:
-- **Windows:** `%APPDATA%\DanskeBankOverview`
-- **macOS:** `~/Library/Application Support/DanskeBankOverview`
-- **Linux:** `~/.local/share/danske-bank-overview` (or `$XDG_DATA_HOME/danske-bank-overview`)
+- **Windows:** `%APPDATA%\Hojte\DanskeBankOverview`
+- **macOS:** `~/Library/Application Support/Hojte/DanskeBankOverview`
+- **Linux:** `~/.local/share/hojte/danske-bank-overview` (or `$XDG_DATA_HOME/hojte/danske-bank-overview`)
 
 *(For backwards compatibility, if `config/overview.json` or `data/*.csv` already exist in the repository folder, DanskeBankOverview keeps using them automatically.)*
 

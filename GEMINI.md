@@ -6,7 +6,7 @@ This file provides guidance to Gemini / AI coding agents when working with this 
 
 A local, single-user tool that holds salary up against spending from Danske Bank CSV exports and answers "am I meeting my monthly savings target on average?", where everything not spent counts as set aside. Spending is sorted by nothing but the categories the postings have in the bank's own app: there is no budget, no text rules and nothing is edited in the app. Python standard library only, vanilla JS UI with no build step. `PRODUCT.md` holds the product constraints and is binding: data never leaves the machine (no external scripts, fonts or services), Danish UI and number formats, desktop browser only.
 
-The user's real bank statements (`data/`) and personal `config/overview.json` live outside the repo in `%APPDATA%\DanskeBankOverview` on Windows (`DANSKE_BANK_OVERVIEW_HOME` or `--data-dir` to override). Legacy in-repo `data/` and `config/overview.json` are gitignored. Never copy real statement contents into examples, fixtures, commits or anything shared; tests build synthetic ledgers instead (`tests/helpers.py`).
+The user's real bank statements (`data/`) and personal `config/overview.json` live outside the repo in `%APPDATA%\Hojte\DanskeBankOverview` on Windows (`DANSKE_BANK_OVERVIEW_HOME` or `--data-dir` to override). Legacy in-repo `data/` and `config/overview.json` are gitignored. Never copy real statement contents into examples, fixtures, commits or anything shared; tests build synthetic ledgers instead (`tests/helpers.py`).
 
 ## Commands
 
