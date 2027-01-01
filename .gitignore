@@ -1,0 +1,11 @@
+# Real bank statements and personal config: never in the repository
+data/
+config/overview.json
+
+# Local editor/design-review tooling
+.claude/
+.impeccable/
+
+__pycache__/
+*.pyc
+*.tmp

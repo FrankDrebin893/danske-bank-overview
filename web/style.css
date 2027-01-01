@@ -1,0 +1,376 @@
+:root {
+  color-scheme: light;
+  /* A white sheet, one tinted column band, ink, and a bank green for what was kept */
+  --paper: #ffffff;
+  --band: #e6ecf1;
+  --band-deep: #dce4eb;
+  /* Every second line: lighter than a hover, and the band keeps its own step under it */
+  --stripe: #f6f8fa;
+  --band-stripe: #dfe6ec;
+  --wash: #f2f5f7;
+  --ink: #15181c;
+  --ink-2: #454f5a;
+  --muted: #5a6672;
+  --rule: #c5ced6;
+  --control: #76828e;
+  --accent: #0b6b4f;
+  --accent-deep: #084f3a;
+  --accent-wash: #e3efeb;
+  --critical: #b3261e;
+  --bad-text: #b3261e;
+  --good-text: #0b6b4f;
+  --meter: #6b7f91;
+  /* Category colours: identity only, never a verdict. A fixed order, validated for colour-blind
+     separation between neighbours in a stack; green and red stay with reached and under target. */
+  --cat-1: #2a78d6;
+  --cat-2: #eb6834;
+  --cat-3: #17a3a3;
+  --cat-4: #eda100;
+  --cat-5: #c2408f;
+  --cat-6: #4a3aa7;
+  --cat-other: #6b7f91;
+  /* Each colour as a wash for the category's own line, and a shade
+     dark enough for an icon on either (4.5:1 against the wash) */
+  --cat-1-wash: #e1ecf9; --cat-1-deep: #2769b8;
+  --cat-2-wash: #fceae3; --cat-2-deep: #a74e2c;
+  --cat-3-wash: #dff2f2; --cat-3-deep: #167475;
+  --cat-4-wash: #fcf2db; --cat-4-deep: #8e650c;
+  --cat-5-wash: #f6e4ef; --cat-5-deep: #ad3b81;
+  --cat-6-wash: #e6e3f3; --cat-6-deep: #4a3aa7;
+  --series: #0b6b4f;
+  --focus: #0b6b4f;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  /* Four sizes: meta, body, titles, and the month's sum */
+  --text-small: 12px;
+  --text: 14px;
+  --text-title: 22px;
+  --text-figure: 40px;
+  --header-height: 48px;
+  /* Where a line's name starts: past its number and the marker that opens it */
+  --nr: 44px;
+  --label-inset: 32px;
+  --amount: 108px;
+}
+
+* { box-sizing: border-box; }
+
+html { scrollbar-color: var(--control) var(--paper); }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  /* DIN: the face of forms and number plates, and already on the machine */
+  font: var(--text)/1.45 Bahnschrift, "DIN Alternate", "Segoe UI Variable Text", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: var(--text-title); font-weight: 600; line-height: 1.2; }
+h3 { font-size: var(--text); font-weight: 600; }
+.muted { color: var(--muted); }
+.secondary { color: var(--ink-2); }
+.num { text-align: right; white-space: nowrap; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+button, select, input { font: inherit; color: inherit; font-variant-numeric: inherit; }
+button, select, input[type="text"], input[type="number"] {
+  background-color: var(--paper);
+  border: 1px solid var(--control);
+  border-radius: 2px;
+  padding: 5px 9px;
+  transition: background-color 0.14s ease-out, border-color 0.14s ease-out;
+}
+button { cursor: pointer; }
+/* The select's arrow is drawn in the icon family's own stroke */
+select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2315181c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px;
+}
+button:hover:not(:disabled) { background-color: var(--wash); border-color: var(--ink); }
+button:active:not(:disabled) { background-color: var(--band); }
+button:disabled { opacity: 0.45; cursor: default; }
+select:hover, input[type="text"]:hover, input[type="number"]:hover { border-color: var(--ink); }
+button.primary { background: var(--accent); color: var(--paper); border-color: var(--accent); font-weight: 600; }
+button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { background: var(--accent-deep); border-color: var(--accent-deep); }
+/* Until there is something to save, the primary action is a blank field, not a faded green one */
+button.primary:disabled { background: var(--band); border-color: var(--band); color: var(--muted); opacity: 1; }
+button.ghost { border-color: transparent; background: none; }
+button.ghost:hover:not(:disabled) { border-color: transparent; }
+button.ghost > .icon + span { margin-left: 6px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[aria-invalid="true"] { border-color: var(--critical); outline-color: var(--critical); }
+
+/* One drawn icon family: 16px grid, round 1.75 stroke */
+.icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.icon.small { width: 12px; height: 12px; vertical-align: -1px; }
+button > .icon:only-child { display: block; }
+button.link { border: 0; background: none; padding: var(--space-1) 0; text-decoration: underline; text-decoration-color: var(--control); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+button.link:hover:not(:disabled), button.link:active:not(:disabled) { background: none; text-decoration-color: currentColor; }
+
+/* Top bar: one ink rule, and the view you are in as a filled tab standing on it */
+.skip { position: absolute; left: var(--space-4); top: -60px; z-index: 30; padding: var(--space-2) var(--space-3); background: var(--ink); color: var(--paper); }
+.skip:focus { top: var(--space-2); }
+.top { background: var(--paper); border-bottom: 2px solid var(--ink); position: sticky; top: 0; z-index: 5; }
+.top-inner { max-width: 1180px; height: calc(var(--header-height) - 2px); margin: 0 auto; padding: 0 20px; display: flex; align-items: stretch; gap: var(--space-5); }
+.top h1 { align-self: center; font-size: var(--text); font-weight: 600; }
+.top h1 a { color: inherit; text-decoration: none; }
+.top-actions { margin-left: auto; display: flex; align-items: center; }
+.top-actions .ghost { font-size: var(--text-small); color: var(--ink-2); padding: 4px 8px; }
+.top-actions .ghost:hover:not(:disabled) { color: var(--ink); background: var(--wash); }
+
+#alerts { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+#alerts .warning { margin-top: var(--space-4); align-items: center; }
+#alerts .warning > span { flex: 1; }
+main { max-width: 1180px; margin: 0 auto; padding: var(--space-5) 20px 72px; }
+main:focus, main h2:focus { outline: none; }
+main > * + * { margin-top: var(--space-5); }
+main > .block { margin-top: var(--space-6); }
+.block > h3 { margin-bottom: var(--space-2); }
+.warning { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3) var(--space-4); border: 2px solid var(--critical); }
+.warning .icon { margin-top: 2px; color: var(--bad-text); }
+.warning .why { color: var(--ink-2); }
+.empty { max-width: 75ch; display: grid; gap: var(--space-3); }
+.setup { max-width: 60ch; display: grid; gap: var(--space-4); }
+.setup-form { display: grid; gap: var(--space-4); padding: var(--space-5) 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.setup-field { display: grid; gap: var(--space-2); }
+.setup-field label { font-weight: 600; }
+.setup-field input[type="number"] { max-width: 220px; }
+.file-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.setup-actions { display: flex; gap: var(--space-3); align-items: center; }
+.small { font-size: var(--text-small); }
+code { font-family: inherit; font-size: var(--text-small); color: var(--ink-2); }
+
+/* View header: the period, and the controls that change it */
+.period-bar { display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap; }
+.period-bar .range { color: var(--ink-2); }
+.period-bar .spacer { flex: 1; }
+/* Three controls joined into one */
+.stepper { display: inline-flex; align-items: stretch; }
+.stepper > * { border-radius: 0; }
+.stepper > * + * { margin-left: -1px; }
+.stepper button { padding: 8px; }
+.stepper > :hover, .stepper > :focus-visible { position: relative; z-index: 1; }
+.tag { display: inline-block; padding: 0 6px; border: 1px solid var(--control); font-size: var(--text-small); font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+td > .tag { margin-left: var(--space-2); }
+
+/* The month's result: one sum read left to right across ruled cells, every term at the same size.
+   The last cell is the figure the month ends in, boxed; the sheet below ends in the same box. */
+.month-top { display: grid; gap: var(--space-4); }
+.statement { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.term { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); border-left: 1px solid var(--rule); }
+.term:first-child { border-left: 0; padding-left: 0; }
+.term .what { grid-column: 1 / -1; font-weight: 600; }
+.term .op, .term .fig { font-size: var(--text-figure); line-height: 1.2; }
+.term .op { grid-column: 1; color: var(--muted); font-weight: 400; }
+.term .fig { grid-column: 2; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.term .fig:nth-child(2) { grid-column: 1 / -1; }
+.term .unit { font-size: var(--text); font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
+.term .why { grid-column: 1 / -1; color: var(--ink-2); font-size: var(--text-small); }
+/* The verdict under the result is a sentence, and wraps inside its cell */
+.term .why .delta { white-space: normal; }
+.term.net { margin: -2px 0 -1px; border: 2px solid var(--ink); background: var(--band); }
+.term .why + .why { margin-top: 2px; }
+
+/* Directly under the sum: whether it can be trusted, and what is left to sort */
+.trust { display: grid; gap: var(--space-2); }
+.trust .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); color: var(--ink-2); }
+.trust .verdict { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink); font-weight: 600; }
+.trust .verdict .icon { color: var(--good-text); }
+.trust .why { max-width: 75ch; color: var(--ink-2); }
+.trust.failed { padding: var(--space-4); border: 2px solid var(--critical); }
+.trust.failed .verdict .icon { color: var(--bad-text); }
+.trust.failed .why { color: var(--ink); }
+.proof { display: grid; gap: var(--space-2); padding-top: var(--space-2); }
+.proof table { width: auto; justify-self: start; }
+.proof td { padding: 3px var(--space-4) 3px 0; }
+.proof td:first-child { width: 1.6em; padding-right: 0; color: var(--muted); }
+.proof td:last-child { padding: 3px var(--space-3) 3px var(--space-5); background: var(--band); }
+.proof tr.sum td { border-top: 1px solid var(--ink); font-weight: 600; }
+.proof tr.sum:last-child td { border-bottom: 3px double var(--ink); }
+
+/* Deviation from the target: quiet by default, coloured where it is the verdict */
+.dev { color: var(--ink-2); font-weight: 400; }
+.dev.bad { color: var(--bad-text); font-weight: 600; }
+.dev.good { color: var(--good-text); font-weight: 600; }
+.delta { white-space: nowrap; }
+.delta.good { color: var(--good-text); }
+.delta.bad { color: var(--bad-text); }
+.delta .icon { margin-right: 3px; }
+
+/* The sheet. Column heads sit between a heavy and a light rule, lines carry no rules of their own,
+   and one tinted band runs unbroken down the column that holds what actually happened.
+   A single rule goes above a total, a double rule under the result. */
+.scroll { position: relative; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 400; font-size: var(--text-small); color: var(--ink-2); padding: 7px 10px 6px; white-space: nowrap; }
+th.num { text-align: right; }
+thead th { box-shadow: inset 0 2px var(--ink), inset 0 -1px var(--ink); }
+td { padding: 4px 10px; vertical-align: middle; }
+.band { background: var(--band); }
+td.nr, th.nr { width: var(--nr); padding-right: 0; color: var(--muted); font-size: var(--text-small); font-weight: 400; white-space: nowrap; }
+td.label, th.label { padding-left: var(--label-inset); }
+.sheet th.num, .sheet td.num { width: var(--amount); }
+tr.group td { font-weight: 600; padding-top: 10px; border-top: 1px solid var(--rule); }
+tbody tr.group:first-child td { border-top: 0; }
+tr.total td { font-weight: 600; padding-top: 7px; padding-bottom: 7px; border-top: 1px solid var(--ink); }
+tr.result td { font-weight: 600; padding-top: 8px; padding-bottom: 8px; border-top: 1px solid var(--ink); border-bottom: 3px double var(--ink); }
+tr.result td.band { box-shadow: inset 0 0 0 2px var(--ink); }
+tr.aside td { padding-top: var(--space-5); color: var(--ink-2); font-size: var(--text-small); }
+/* Under the result, outside the sum: what the lines come to on average */
+tr.mean td { padding-top: var(--space-3); color: var(--ink-2); }
+tbody tr.idle td, tr.idle .rowbtn { color: var(--muted); font-weight: 400; }
+/* A category's lines belong to it by tint: its own line washed in its colour, every second line under
+   it a trace of the same. The band keeps its own tint through both, so it still runs unbroken. */
+tr.c1 { --cat-wash: var(--cat-1-wash); --cat-deep: var(--cat-1-deep); }
+tr.c2 { --cat-wash: var(--cat-2-wash); --cat-deep: var(--cat-2-deep); }
+tr.c3 { --cat-wash: var(--cat-3-wash); --cat-deep: var(--cat-3-deep); }
+tr.c4 { --cat-wash: var(--cat-4-wash); --cat-deep: var(--cat-4-deep); }
+tr.c5 { --cat-wash: var(--cat-5-wash); --cat-deep: var(--cat-5-deep); }
+tr.c6 { --cat-wash: var(--cat-6-wash); --cat-deep: var(--cat-6-deep); }
+/* The lines under it stay in its colour too, fainter, so a whole section reads as one block */
+tr.tinted { --cat-faint: color-mix(in srgb, var(--cat-wash) 28%, var(--paper)); --cat-stripe: color-mix(in srgb, var(--cat-wash) 58%, var(--paper)); }
+tr:where(.tinted.line) td { background: var(--cat-faint); }
+tr:where(.tinted.line) td.band { background: var(--band); }
+.grid tr:where(.tinted.line) td:first-child { background: var(--cat-faint); }
+tr.cathead td { background: var(--cat-wash, transparent); }
+tr.cathead td.band { background: var(--band); }
+.grid tr.cathead td:first-child { background: var(--cat-wash, var(--paper)); }
+.caticon { color: var(--cat-deep, var(--muted)); }
+td.label .caticon { margin-left: -22px; margin-right: 6px; }
+.grid .cat .name .caticon { margin-left: -20px; margin-right: 4px; }
+tr.opens { cursor: pointer; }
+tr.opens td { transition: background-color 0.14s ease-out; }
+tr.opens:hover td { background: var(--wash); }
+tr.opens:hover td.band { background: var(--band-deep); }
+tr.alt td { background: var(--cat-stripe, var(--stripe)); }
+tr.alt td.band { background: var(--band-stripe); }
+.grid tr.alt td:first-child { background: var(--cat-stripe, var(--stripe)); }
+.rowbtn { border: 0; background: none; padding: 2px 4px; text-align: left; display: inline-flex; align-items: baseline; gap: 6px; }
+.rowbtn:hover:not(:disabled), .rowbtn:active:not(:disabled) { background: none; }
+.rowbtn .chev { align-self: center; color: var(--muted); transition: transform 0.14s ease-out; }
+.rowbtn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.rowbtn .n { color: var(--muted); font-size: var(--text-small); font-weight: 400; }
+/* Postings: an opened line unfolds here, set in from the name it belongs to. Their amounts keep
+   the sheet's tab stop, under the band column they add up in. */
+tr.detail > td { padding: 2px 0 var(--space-4) calc(var(--nr) + var(--label-inset)); cursor: auto; }
+.tx { background: var(--wash); }
+.tx td { border-top: 1px solid var(--rule); padding: 6px 10px; }
+.tx td.amount { width: var(--amount); }
+.tx td.gap { width: var(--amount); padding: 0; }
+/* The one authored moment: the postings unfold under the line that was opened */
+@keyframes unfold {
+  from { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+tr.detail.fresh > td > * { animation: unfold 0.14s cubic-bezier(0.16, 1, 0.3, 1); }
+.tx tr:first-child td { border-top: 0; }
+.tx .text { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { color: var(--ink-2); padding: 6px 0 0; max-width: 75ch; }
+
+/* Year view. The ledger is the sheet with a month on each line; its name opens that month. */
+.ledger td:first-child, .ledger th:first-child { padding-left: 0; }
+.ledger button.link { padding: 0; font-weight: 600; }
+/* The category grid: one column per finished month, the band down their average */
+.grid { table-layout: fixed; min-width: 980px; }
+.grid th:first-child { width: 240px; }
+.grid th:last-child { width: 122px; }
+.grid td, .grid th { padding: 5px 8px; }
+.grid td:first-child, .grid th:first-child { position: sticky; left: 0; background: var(--paper); padding-left: 0; }
+.grid tr.opens:hover td:first-child { background: var(--wash); }
+.grid .nr { flex: none; display: inline-block; width: 40px; color: var(--muted); font-size: var(--text-small); font-weight: 400; }
+/* Number, then the name; a name that cannot be opened starts where the others do, past the chevron */
+.grid .cat { display: flex; align-items: baseline; }
+.grid .cat .name { padding-left: 22px; }
+.grid tr.detail > td { position: static; padding-left: 62px; }
+.grid .tx { max-width: 760px; }
+.grid .tx td.gap { display: none; }
+.tx tr.month td { font-weight: 600; }
+.tx tr.month .n { color: var(--muted); font-size: var(--text-small); font-weight: 400; }
+.legend { display: flex; gap: var(--space-4); flex-wrap: wrap; color: var(--ink-2); font-size: var(--text-small); margin: var(--space-1) 0 var(--space-4); }
+.legend .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.catkey { display: inline-block; width: 10px; height: 10px; flex: none; }
+/* Spending by category: one stack per month, the categories in the same order from the baseline up */
+.plot .stack { position: absolute; left: 50%; bottom: 0; width: 46%; max-width: 34px; transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 2px; }
+.plot .stack span { min-height: 1px; }
+/* The month's spending as one strip, and what each part comes to */
+.split { display: flex; gap: 2px; height: 14px; }
+.split span { min-width: 2px; }
+.split-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin-top: var(--space-3); color: var(--ink-2); font-size: var(--text-small); }
+.split-key .catkey { margin-right: 6px; }
+.split-key .fig { color: var(--ink); font-weight: 600; margin-left: 6px; }
+.legend .dash { display: inline-block; width: 16px; border-top: 2px dashed var(--ink-2); vertical-align: middle; margin-right: 6px; }
+.chart { display: grid; grid-template-columns: 64px 1fr; }
+.chart .yaxis { position: relative; height: 230px; }
+.chart .yaxis span { position: absolute; right: 8px; transform: translateY(50%); color: var(--muted); font-size: var(--text-small); }
+.plot { position: relative; height: 230px; }
+.plot .gridline { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+.plot .gridline.zero { border-top-color: var(--ink); }
+.plot .target { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--ink-2); pointer-events: none; }
+.plot .cols { position: absolute; inset: 0; display: flex; }
+.plot .col { flex: 1; position: relative; padding: 0; border: 0; border-radius: 0; background: none; }
+.plot .col:hover:not(:disabled), .plot .col:focus-visible { background: var(--wash); }
+.plot .col:focus-visible { outline-offset: -2px; }
+.plot .bar { position: absolute; left: 50%; width: 30%; max-width: 22px; transform: translateX(-50%); background: var(--series); }
+/* A month that fell short of its target is not green */
+.plot .bar.short { background: var(--meter); }
+.xaxis { grid-column: 2; display: flex; }
+.xaxis span { flex: 1; text-align: center; color: var(--muted); font-size: var(--text-small); padding-top: 6px; }
+
+.tooltip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--paper); padding: 8px 10px; font-size: var(--text-small); max-width: 280px; box-shadow: 0 4px 12px rgba(21, 24, 28, 0.2); }
+.tooltip .t { font-weight: 600; margin-bottom: 3px; }
+.tooltip .r { display: flex; justify-content: space-between; gap: 16px; }
+.tooltip .key { display: inline-block; width: 8px; height: 8px; margin-right: 6px; }
+
+/* Wide enough that tables never need to scroll sideways: let the sheets keep their column heads in view */
+@media (min-width: 1101px) {
+  .scroll { overflow-x: visible; }
+  .sheet thead th, .grid thead th { position: sticky; top: var(--header-height); z-index: 2; background: var(--paper); }
+  .sheet thead th.band, .grid thead th.band { background: var(--band); }
+  .grid thead th:first-child { z-index: 3; }
+}
+
+@media (max-width: 860px) {
+  .top-inner { padding: 0 12px; }
+  main { padding: var(--space-4) 12px 40px; }
+  .sheet th.num, .sheet td.num { width: auto; }
+}
+
+/* The year's figures are a digit longer, so its sum stacks sooner */
+@media (max-width: 960px) {
+  .statement.year { grid-auto-flow: row; }
+  .year .term, .year .term:first-child { border-left: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; }
+  .year .term:first-child { border-top: 0; }
+  .year .term.net { margin: 0 0 -1px; padding: var(--space-3) var(--space-4); }
+}
+
+/* Narrow: the sum stacks into a column, one term to a ruled row */
+@media (max-width: 720px) {
+  :root { --text-figure: 32px; }
+  .statement { grid-auto-flow: row; }
+  .term, .term:first-child { border-left: 0; border-top: 1px solid var(--rule); padding: var(--space-3) 0; }
+  .term:first-child { border-top: 0; }
+  .term.net { margin: 0 0 -1px; padding: var(--space-3) var(--space-4); }
+  tr.detail > td { padding-left: var(--space-4); }
+  /* The sheet gives up its numbers column and some air, so all three amounts stay on the screen */
+  .sheet .nr { display: none; }
+  .sheet td, .sheet th { padding-left: 5px; padding-right: 5px; }
+  .sheet td.label, .sheet th.label { padding-left: 27px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

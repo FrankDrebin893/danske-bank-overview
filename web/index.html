@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>BudgetHelper</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Spring til indhold</a>
+  <header class="top">
+    <div class="top-inner">
+      <h1><a href="#year">BudgetHelper</a></h1>
+      <div class="top-actions">
+        <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden>
+        <button id="csv-upload-btn" type="button" class="ghost">Importer CSV</button>
+      </div>
+    </div>
+  </header>
+  <div id="alerts"></div>
+  <main id="main" tabindex="-1"><p class="secondary">Henter kontoudtog…</p></main>
+  <script src="app.js"></script>
+</body>
+</html>
