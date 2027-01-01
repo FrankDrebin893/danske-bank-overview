@@ -2,8 +2,7 @@
 data/
 config/overview.json
 
-# Local editor/design-review tooling
-.claude/
+# Local design-review tooling
 .impeccable/
 
 __pycache__/

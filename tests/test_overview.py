@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from danske_bank_overview.overview import EXCLUDED, EXTRA, SALARY, SAVINGS, SPEND, build_overview, classify
-from danske_bank_overview.service import Workspace
+from danske_bank_overview.service import Workspace, default_workspace_dir
 
 from .helpers import Ledger
 
@@ -97,14 +97,15 @@ class OverviewTest(unittest.TestCase):
 
 
 class RealOverviewTest(unittest.TestCase):
-    """The shipped config/overview.json against the real export, when it is present."""
+    """The active workspace config/overview.json against real exports, when present."""
 
     @classmethod
     def setUpClass(cls):
-        root = Path(__file__).resolve().parent.parent
-        if not list((root / "data").glob("*.csv")):
-            raise unittest.SkipTest("no export in data/")
-        cls.overview = Workspace(root).state()
+        repo_root = Path(__file__).resolve().parent.parent
+        workspace = default_workspace_dir(repo_root)
+        if not list((workspace / "data").glob("*.csv")):
+            raise unittest.SkipTest(f"no export in {workspace / 'data'}")
+        cls.overview = Workspace(workspace).state()
 
     def test_balance_is_continuous(self):
         self.assertEqual(self.overview["warnings"], [])

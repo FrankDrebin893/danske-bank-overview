@@ -1,12 +1,12 @@
-# CLAUDE.md
+# GEMINI.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Gemini / AI coding agents when working with this repository.
 
 ## What this is
 
 A local, single-user tool that holds salary up against spending from Danske Bank CSV exports and answers "am I meeting my monthly savings target on average?", where everything not spent counts as set aside. Spending is sorted by nothing but the categories the postings have in the bank's own app: there is no budget, no text rules and nothing is edited in the app. Python standard library only, vanilla JS UI with no build step. `PRODUCT.md` holds the product constraints and is binding: data never leaves the machine (no external scripts, fonts or services), Danish UI and number formats, desktop browser only.
 
-`data/` contains the user's real bank statements and is gitignored. Never copy their contents into examples, fixtures, commits or anything shared; tests build synthetic ledgers instead (`tests/helpers.py`).
+The user's real bank statements (`data/`) and personal `config/overview.json` live outside the repo in `%APPDATA%\DanskeBankOverview` on Windows (`DANSKE_BANK_OVERVIEW_HOME` or `--data-dir` to override). Legacy in-repo `data/` and `config/overview.json` are gitignored. Never copy real statement contents into examples, fixtures, commits or anything shared; tests build synthetic ledgers instead (`tests/helpers.py`).
 
 ## Commands
 
@@ -19,7 +19,7 @@ python -m unittest tests.test_overview.OverviewTest.test_every_period_reconciles
 
 There is no linter, formatter or dependency file. Lines run to about 120 characters.
 
-`RealOverviewTest` in `tests/test_overview.py` runs the shipped `config/overview.json` against whatever is in `data/` and is skipped when no export is present. It asserts that the balance is continuous and every month reconciles.
+`RealOverviewTest` in `tests/test_overview.py` resolves the active workspace via `default_workspace_dir()` and checks whatever exports are present (skipping when none are found). It asserts that the balance is continuous and every month reconciles.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ config/overview.json ─ overview.py ─► Entry[] (kind + line), Period[] (cal
                        server.py ─► GET /api/state, static web/
 ```
 
-`Workspace` in `service.py` is the only place that touches the filesystem layout. The UI (`web/app.js`) fetches `/api/state` once and renders both views from that blob. The app is read only: POST, PUT and DELETE answer 404.
+`Workspace` in `service.py` is the only place that touches the filesystem layout. The UI (`web/app.js`) fetches `/api/state` once and renders both views (or the first-run setup screen when `configured` is false) from that blob. Only `POST /api/setup` (creates `config/overview.json`) and `POST /api/upload` (validates and stores a CSV in `data/`) mutate workspace files; all other writes answer 404.
 
 ### Things that are not obvious from one file
 
