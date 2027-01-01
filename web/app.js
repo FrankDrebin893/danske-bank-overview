@@ -23,7 +23,7 @@ function h(tag, attrs, ...children) {
     if (key === 'class') el.className = value;
     else if (key === 'style') el.style.cssText = value;
     else if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
-    else if (key in el && !key.includes('-')) el[key] = value;
+    else if (key in el && !key.includes('-') && key !== 'list') el[key] = value;
     else el.setAttribute(key, value === true ? '' : value);
   }
   for (const child of children.flat(Infinity)) {
