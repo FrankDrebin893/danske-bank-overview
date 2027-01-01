@@ -10,8 +10,8 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from budgethelper.server import make_handler
-from budgethelper.service import Workspace, default_workspace_dir
+from danske_bank_overview.server import make_handler
+from danske_bank_overview.service import Workspace, default_workspace_dir
 
 from .helpers import HEADER_LINE, line, write_statement
 
@@ -154,9 +154,9 @@ class ServerTest(unittest.TestCase):
             repo = Path(tmp) / "repo"
             custom = Path(tmp) / "custom"
             (repo / "data").mkdir(parents=True)
-            with patch.dict(os.environ, {"BUDGETHELPER_HOME": str(custom)}, clear=False):
+            with patch.dict(os.environ, {"DANSKE_BANK_OVERVIEW_HOME": str(custom)}, clear=False):
                 self.assertEqual(default_workspace_dir(repo), custom.resolve())
-            with patch.dict(os.environ, {"BUDGETHELPER_HOME": ""}, clear=False):
+            with patch.dict(os.environ, {"DANSKE_BANK_OVERVIEW_HOME": ""}, clear=False):
                 (repo / "config").mkdir()
                 (repo / "config" / "overview.json").write_text("{}", encoding="utf-8")
                 self.assertEqual(default_workspace_dir(repo), repo)

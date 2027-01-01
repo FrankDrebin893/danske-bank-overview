@@ -18,21 +18,21 @@ _BAD_NAME = re.compile(r'[\x00-\x1f<>:"/\\|?*]+')
 def default_workspace_dir(repo_root: Path) -> Path:
     """Resolve where data/ and config/ live.
 
-    Uses BUDGETHELPER_HOME if set; keeps a legacy in-repo install if data/*.csv
+    Uses DANSKE_BANK_OVERVIEW_HOME if set; keeps a legacy in-repo install if data/*.csv
     or config/overview.json already exist there; otherwise uses the OS app-data folder.
     """
-    env = os.environ.get("BUDGETHELPER_HOME")
+    env = os.environ.get("DANSKE_BANK_OVERVIEW_HOME")
     if env:
         return Path(env).expanduser().resolve()
     if (repo_root / "config" / "overview.json").exists() or any((repo_root / "data").glob("*.csv")):
         return repo_root
     if os.name == "nt":
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
-        return base / "BudgetHelper"
+        return base / "DanskeBankOverview"
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "BudgetHelper"
+        return Path.home() / "Library" / "Application Support" / "DanskeBankOverview"
     base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return base / "budgethelper"
+    return base / "danske-bank-overview"
 
 
 def _sanitize_csv_name(filename: str) -> str:

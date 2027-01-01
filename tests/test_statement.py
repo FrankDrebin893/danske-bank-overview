@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from budgethelper.statement import (
+from danske_bank_overview.statement import (
     StatementError,
     balance_breaks,
     load_statements,

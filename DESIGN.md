@@ -1,5 +1,5 @@
 ---
-name: BudgetHelper
+name: DanskeBankOverview
 description: The month as a payslip. Numbered lines in fixed columns that add up, in sight, to one boxed figure.
 colors:
   accent: "#0b6b4f"
@@ -153,7 +153,7 @@ components:
     padding: "8px 10px"
 ---
 
-# Design System: BudgetHelper
+# Design System: DanskeBankOverview
 
 ## Overview
 

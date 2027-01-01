@@ -1,8 +1,8 @@
-# BudgetHelper
+# DanskeBankOverview
 
 A lightweight, **local-only personal budget and savings tracker for Danske Bank CSV exports**.
 
-BudgetHelper holds your monthly salary up against your actual spending using nothing but the categories already assigned in the Danske Bank app — no duplicate categorization, no database, no external services, and no dependencies beyond the Python standard library.
+DanskeBankOverview holds your monthly salary up against your actual spending using nothing but the categories already assigned in the Danske Bank app — no duplicate categorization, no database, no external services, and no dependencies beyond the Python standard library.
 
 > **Note:** The web interface is in Danish and formatted for Danske Bank's CSV export format. All screenshots below use **synthetic sample data**.
 
@@ -25,11 +25,11 @@ A single calendar month with balance reconciliation, category breakdown strip, a
 
 ## Why it works this way
 
-- **The bank's app is the single source of truth.** Categorize postings in Danske Bank's app (and mark anything that shouldn't count as **Udeladt**). There are no text rules or editing screens to maintain in BudgetHelper.
+- **The bank's app is the single source of truth.** Categorize postings in Danske Bank's app (and mark anything that shouldn't count as **Udeladt**). There are no text rules or editing screens to maintain in DanskeBankOverview.
 - **Not spent = saved.** What you set aside is simply `salary − spending`, regardless of which account the money sits in. Transfers to/from savings and investment accounts are shown separately so moving money between your own accounts never skews the number.
 - **Reconciled to the running balance.** Every calendar month is checked against the account's starting and ending balance in exact øre:
   `balance_start + salary + extra + excluded − savings_moved − spend == balance_end`
-- **Private by design.** Runs strictly on `127.0.0.1` with zero external scripts, fonts, analytics, or network calls. Your statements and config are stored in your OS app-data folder (`%APPDATA%\BudgetHelper` on Windows), completely outside the git repository.
+- **Private by design.** Runs strictly on `127.0.0.1` with zero external scripts, fonts, analytics, or network calls. Your statements and config are stored in your OS app-data folder (`%APPDATA%\DanskeBankOverview` on Windows), completely outside the git repository.
 
 ## Quick start
 
@@ -41,17 +41,17 @@ python app.py
 
 Open `http://127.0.0.1:8765` in a desktop browser.
 
-- **First run:** If no `config/overview.json` exists yet, BudgetHelper shows a setup screen asking for your monthly savings goal (and lets you upload your first Danske Bank CSV right away).
-- **CLI flags:** `--port N` changes the port; `--data-dir PATH` (or the `BUDGETHELPER_HOME` env var) overrides where `data/` and `config/` are stored.
+- **First run:** If no `config/overview.json` exists yet, DanskeBankOverview shows a setup screen asking for your monthly savings goal (and lets you upload your first Danske Bank CSV right away).
+- **CLI flags:** `--port N` changes the port; `--data-dir PATH` (or the `DANSKE_BANK_OVERVIEW_HOME` env var) overrides where `data/` and `config/` are stored.
 
 ## Where your data lives
 
-By default, BudgetHelper stores your personal files outside the repository:
-- **Windows:** `%APPDATA%\BudgetHelper`
-- **macOS:** `~/Library/Application Support/BudgetHelper`
-- **Linux:** `~/.local/share/budgethelper` (or `$XDG_DATA_HOME/budgethelper`)
+By default, DanskeBankOverview stores your personal files outside the repository:
+- **Windows:** `%APPDATA%\DanskeBankOverview`
+- **macOS:** `~/Library/Application Support/DanskeBankOverview`
+- **Linux:** `~/.local/share/danske-bank-overview` (or `$XDG_DATA_HOME/danske-bank-overview`)
 
-*(For backwards compatibility, if `config/overview.json` or `data/*.csv` already exist in the repository folder, BudgetHelper keeps using them automatically.)*
+*(For backwards compatibility, if `config/overview.json` or `data/*.csv` already exist in the repository folder, DanskeBankOverview keeps using them automatically.)*
 
 ## Monthly workflow
 
@@ -108,11 +108,11 @@ The setup screen creates `config/overview.json` automatically with sensible Dans
 | Path | Description |
 |---|---|
 | `app.py` | CLI entry point (`python app.py [--port N] [--data-dir PATH]`) |
-| `budgethelper/config.py` | Default Danske Bank config and JSON read/write helpers |
-| `budgethelper/statement.py` | Danske Bank CSV parser, cp1252/UTF-8 decoding, overlap deduplication |
-| `budgethelper/overview.py` | Categorization rules, calendar-month grouping, balance reconciliation |
-| `budgethelper/service.py` | Workspace resolution (`%APPDATA%` / legacy), onboarding setup, validated CSV import |
-| `budgethelper/server.py` | Local HTTP/1.1 server (`GET /api/state`, `POST /api/setup`, `POST /api/upload`, static UI, localhost guard) |
+| `danske_bank_overview/config.py` | Default Danske Bank config and JSON read/write helpers |
+| `danske_bank_overview/statement.py` | Danske Bank CSV parser, cp1252/UTF-8 decoding, overlap deduplication |
+| `danske_bank_overview/overview.py` | Categorization rules, calendar-month grouping, balance reconciliation |
+| `danske_bank_overview/service.py` | Workspace resolution (`%APPDATA%` / legacy), onboarding setup, validated CSV import |
+| `danske_bank_overview/server.py` | Local HTTP/1.1 server (`GET /api/state`, `POST /api/setup`, `POST /api/upload`, static UI, localhost guard) |
 | `web/` | Vanilla JS + CSS UI (no build step, no external assets) |
 | `config/overview.example.json` | Example config with default Danske Bank rules and category colours |
 | `tests/` | Unit tests using synthetic ledgers (plus an optional reconciliation check against local `data/`) |

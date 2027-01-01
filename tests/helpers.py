@@ -1,6 +1,6 @@
 from datetime import date
 
-from budgethelper.statement import Transaction
+from danske_bank_overview.statement import Transaction
 
 HEADER_LINE = '"Dato";"Kategori";"Underkategori";"Tekst";"Beløb";"Saldo";"Status";"Afstemt"'
 

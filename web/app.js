@@ -101,7 +101,7 @@ function settle() {
 
 function remember() {
   try {
-    sessionStorage.setItem('budgethelper.ui', JSON.stringify({ open: [...ui.open], proof: ui.proof }));
+    sessionStorage.setItem('danskebankoverview.ui', JSON.stringify({ open: [...ui.open], proof: ui.proof }));
   } catch {
     // private mode or a full store: the page works without it
   }
@@ -109,7 +109,7 @@ function remember() {
 
 function recall() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem('budgethelper.ui') || '{}');
+    const saved = JSON.parse(sessionStorage.getItem('danskebankoverview.ui') || '{}');
     ui.open = new Set(Array.isArray(saved.open) ? saved.open : []);
     ui.proof = Boolean(saved.proof);
   } catch {
@@ -920,11 +920,11 @@ function setupView() {
   return h(
     'section',
     { class: 'setup' },
-    h('h2', null, 'Kom i gang med BudgetHelper'),
+    h('h2', null, 'Kom i gang med DanskeBankOverview'),
     h(
       'p',
       { class: 'secondary' },
-      'BudgetHelper kører helt lokalt på din computer og bruger dine kategoriserede kontoudtog (CSV) fra Danske Bank. Vælg dit månedlige opsparingsmål for at oprette opsætningen.'
+      'DanskeBankOverview kører helt lokalt på din computer og bruger dine kategoriserede kontoudtog (CSV) fra Danske Bank. Vælg dit månedlige opsparingsmål for at oprette opsætningen.'
     ),
     form,
     state.workspace &&
@@ -940,12 +940,12 @@ function render() {
 
   const warnings = state.warnings.map((text) => h('div', { class: 'warning', role: 'alert' }, icon('alert'), h('span', null, text)));
   if (!state.configured) {
-    document.title = 'Opsætning · BudgetHelper';
+    document.title = 'Opsætning · DanskeBankOverview';
     main.replaceChildren(...warnings, setupView());
     return;
   }
   if (!state.periods.length) {
-    document.title = 'BudgetHelper';
+    document.title = 'DanskeBankOverview';
     main.replaceChildren(
       ...warnings,
       h(
@@ -978,7 +978,7 @@ function render() {
 
   main.replaceChildren(...warnings, ...VIEWS[ui.view]().flat().filter(Boolean));
   ui.unfolded = null;
-  document.title = (ui.view === 'month' ? periodName(ui.period) : 'Året ' + ui.year) + ' · BudgetHelper';
+  document.title = (ui.view === 'month' ? periodName(ui.period) : 'Året ' + ui.year) + ' · DanskeBankOverview';
   remember();
 
   // A re-render replaces the element that had focus. Put focus where the next action is,
@@ -1001,7 +1001,7 @@ async function start() {
     state = await api('/api/state');
   } catch (error) {
     document.getElementById('main').replaceChildren();
-    showProblem('Kunne ikke hente data fra BudgetHelper. Tjek at programmet kører (python app.py).', error instanceof TypeError ? null : error.message, start);
+    showProblem('Kunne ikke hente data fra DanskeBankOverview. Tjek at programmet kører (python app.py).', error instanceof TypeError ? null : error.message, start);
     return;
   }
   showProblem(null);

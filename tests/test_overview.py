@@ -1,8 +1,8 @@
 import unittest
 from pathlib import Path
 
-from budgethelper.overview import EXCLUDED, EXTRA, SALARY, SAVINGS, SPEND, build_overview, classify
-from budgethelper.service import Workspace
+from danske_bank_overview.overview import EXCLUDED, EXTRA, SALARY, SAVINGS, SPEND, build_overview, classify
+from danske_bank_overview.service import Workspace
 
 from .helpers import Ledger
 

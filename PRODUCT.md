@@ -14,7 +14,7 @@ He sits down with it **monthly**: categorise the postings in Danske Bank's app, 
 
 ## Product Purpose
 
-BudgetHelper holds spending up against salary and answers one question, "am I meeting my monthly savings target on average?", with the spending sorted by the categories the postings already have in the bank.
+DanskeBankOverview holds spending up against salary and answers one question, "am I meeting my monthly savings target on average?", with the spending sorted by the categories the postings already have in the bank.
 
 Success is a month where the number is trusted (it reconciles to the account balance) and the only upkeep is categorising in the bank's app and exporting a CSV.
 

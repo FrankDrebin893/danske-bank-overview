@@ -26,7 +26,7 @@ def make_handler(workspace: Workspace, web_dir: Path, port: int):
     allowed_origins = {f"http://{host}" for host in allowed_hosts}
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = "BudgetHelper"
+        server_version = "DanskeBankOverview"
         protocol_version = "HTTP/1.1"  # keep-alive: no new connection per click
 
         def log_message(self, *args):
@@ -117,7 +117,7 @@ def serve(root: Path, port: int, web_dir: Path | None = None) -> None:
     resolved_web = web_dir if web_dir is not None else Path(__file__).resolve().parent.parent / "web"
     workspace = Workspace(root)
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(workspace, resolved_web, port))
-    print(f"BudgetHelper kører på http://127.0.0.1:{port}  (Ctrl+C for at stoppe)")
+    print(f"DanskeBankOverview kører på http://127.0.0.1:{port}  (Ctrl+C for at stoppe)")
     print(f"Data og konfiguration: {workspace.root}")
     try:
         server.serve_forever()
