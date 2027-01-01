@@ -10,7 +10,7 @@ if __name__ == "__main__":
     repo_root = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description="Månedligt budget mod kontoudtog")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--data-dir", type=Path, help="Mappe til data/ og config/ (standard: %APPDATA%\\BudgetHelper)")
+    parser.add_argument("--data-dir", type=Path, help="Mappe til data/ og config/ (standard: %%APPDATA%%\\BudgetHelper)")
     args = parser.parse_args()
     workspace_root = args.data_dir.expanduser().resolve() if args.data_dir else default_workspace_dir(repo_root)
     serve(workspace_root, args.port, web_dir=repo_root / "web")
