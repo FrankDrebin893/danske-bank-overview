@@ -89,6 +89,16 @@ def make_handler(workspace: Workspace, web_dir: Path, port: int):
                 except (ValueError, UnicodeDecodeError, AttributeError) as error:
                     return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
                 return self._json(HTTPStatus.OK, {"ok": True, "savings_target": settings["savings_target"]})
+            if path == "/api/settings":
+                body = self._read_body()
+                if body is None:
+                    return self._json(HTTPStatus.BAD_REQUEST, {"error": "Ugyldig forespørgsel."})
+                try:
+                    payload = json.loads(body.decode("utf-8"))
+                    saved = workspace.save_settings(payload)
+                except (ValueError, UnicodeDecodeError, AttributeError) as error:
+                    return self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+                return self._json(HTTPStatus.OK, {"ok": True, "settings": saved})
             if path == "/api/upload":
                 body = self._read_body()
                 if body is None:

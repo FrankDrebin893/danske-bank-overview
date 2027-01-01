@@ -100,7 +100,7 @@ class ServerTest(unittest.TestCase):
             for path in ("/api/budget", "/api/state", "/api/override"):
                 self.assertEqual(self.request(method, path, {"savings_target": 1})[0], 404, (method, path))
         for method in ("PUT", "DELETE"):
-            for path in ("/api/setup", "/api/upload"):
+            for path in ("/api/setup", "/api/settings", "/api/upload"):
                 self.assertEqual(self.request(method, path, {"savings_target": 1})[0], 404, (method, path))
         self.assertEqual((self.root / "config" / "overview.json").read_text(encoding="utf-8"), before)
 
@@ -113,6 +113,31 @@ class ServerTest(unittest.TestCase):
         state = self.state()
         self.assertTrue(state["configured"])
         self.assertEqual(state["target"], 5500)
+
+    def test_settings_save_and_validation(self):
+        payload = {
+            "savings_target": 6500,
+            "category_colors": ["Dagligvarer", "Bolig", "Dagligvarer"],
+            "rules": [
+                {"bank_category": "Udeladt", "kind": "excluded"},
+                {"bank_category": "Løn og pension", "bank_subcategory": "Løn", "kind": "salary"},
+            ],
+        }
+        status, body = self.request("POST", "/api/settings", payload)
+        self.assertEqual(status, 200)
+        saved = json.loads(body)["settings"]
+        self.assertEqual(saved["savings_target"], 6500)
+        self.assertEqual(saved["category_colors"], ["Dagligvarer", "Bolig"])
+        state = self.state()
+        self.assertEqual(state["target"], 6500)
+        self.assertEqual(state["settings"]["category_colors"], ["Dagligvarer", "Bolig"])
+        self.assertEqual(len(state["settings"]["rules"]), 2)
+
+        # Reject >6 category colors and invalid rule kinds
+        bad_colors = {**payload, "category_colors": [f"Cat{i}" for i in range(7)]}
+        self.assertEqual(self.request("POST", "/api/settings", bad_colors)[0], 400)
+        bad_rule = {**payload, "rules": [{"bank_category": "X", "kind": "bogus"}]}
+        self.assertEqual(self.request("POST", "/api/settings", bad_rule)[0], 400)
 
     def test_setup_rejects_invalid_target(self):
         self.assertEqual(self.request("POST", "/api/setup", {"savings_target": -100})[0], 400)

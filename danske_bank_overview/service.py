@@ -13,6 +13,8 @@ from .overview import Period, build_overview
 from .statement import load_statements, parse_file
 
 _BAD_NAME = re.compile(r'[\x00-\x1f<>:"/\\|?*]+')
+_VALID_RULE_KINDS = {"salary", "savings", "extra", "excluded"}
+_VALID_SIGNS = {"in", "out"}
 
 
 def default_workspace_dir(repo_root: Path) -> Path:
@@ -91,6 +93,60 @@ class Workspace:
         save_json(self.settings_path, settings)
         return settings
 
+    def save_settings(self, payload: dict) -> dict:
+        if not isinstance(payload, dict):
+            raise ValueError("Ugyldige indstillinger.")
+        raw_target = payload.get("savings_target")
+        if isinstance(raw_target, bool) or not isinstance(raw_target, (int, float)):
+            raise ValueError("Mål pr. måned skal være et tal.")
+        target = round(float(raw_target))
+        if target < 0:
+            raise ValueError("Mål pr. måned kan ikke være negativt.")
+
+        raw_colors = payload.get("category_colors", [])
+        if not isinstance(raw_colors, list):
+            raise ValueError("Kategorifarver skal være en liste.")
+        colors: list[str] = []
+        for item in raw_colors:
+            name = str(item).strip()
+            if name and name not in colors:
+                colors.append(name)
+        if len(colors) > 6:
+            raise ValueError("Du kan højst vælge 6 kategorifarver.")
+
+        raw_rules = payload.get("rules", [])
+        if not isinstance(raw_rules, list):
+            raise ValueError("Regler skal være en liste.")
+        rules: list[dict] = []
+        for row in raw_rules:
+            if not isinstance(row, dict):
+                raise ValueError("Hver regel skal være et objekt.")
+            cat = str(row.get("bank_category", "")).strip()
+            sub = str(row.get("bank_subcategory", "")).strip()
+            kind = str(row.get("kind", "")).strip()
+            sign = str(row.get("sign", "")).strip()
+            if not cat:
+                raise ValueError("Hver regel skal have en bankkategori.")
+            if kind not in _VALID_RULE_KINDS:
+                raise ValueError(f"Ugyldig regeltype: {kind!r}.")
+            if sign and sign not in _VALID_SIGNS:
+                raise ValueError(f"Ugyldig fortegnstype: {sign!r}.")
+            rule: dict[str, str] = {"bank_category": cat}
+            if sub:
+                rule["bank_subcategory"] = sub
+            if sign:
+                rule["sign"] = sign
+            rule["kind"] = kind
+            rules.append(rule)
+
+        settings = {
+            "savings_target": target,
+            "category_colors": colors,
+            "rules": rules,
+        }
+        save_json(self.settings_path, settings)
+        return settings
+
     def import_csv(self, filename: str, content: bytes) -> dict:
         if not content:
             raise ValueError("CSV-filen er tom.")
@@ -123,6 +179,11 @@ class Workspace:
             "configured": configured,
             "workspace": str(self.root),
             "target": target,
+            "settings": {
+                "savings_target": target,
+                "category_colors": list(settings.get("category_colors", [])),
+                "rules": list(settings.get("rules", [])),
+            },
             "groups": tree,
             "periods": [report for _, report in periods],
             "transactions": _rows([period for period, _ in periods]),

@@ -71,6 +71,7 @@ function showProblem(text, detail, retry) {
 // ---------- where you are: view, month and year live in the address ----------
 
 function hashFor() {
+  if (ui.view === 'settings') return '#settings';
   return ui.view === 'month' ? '#month/' + ui.period : '#year/' + ui.year;
 }
 
@@ -836,7 +837,290 @@ function yearView() {
 
 // ---------- shell ----------
 
-const VIEWS = { year: yearView, month: monthView };
+const RULE_KINDS = [
+  ['excluded', 'Udeladt'],
+  ['salary', 'Løn'],
+  ['savings', 'Opsparing / investering'],
+  ['extra', 'Ekstra indtægt'],
+];
+
+function settingsView() {
+  const current = state.settings || { savings_target: state.target || 0, category_colors: [], rules: [] };
+  const colors = [...(current.category_colors || [])];
+  const rules = (current.rules || []).map((r) => ({
+    bank_category: r.bank_category || '',
+    bank_subcategory: r.bank_subcategory || '',
+    sign: r.sign || '',
+    kind: r.kind || 'excluded',
+  }));
+  const knownCategories = [...new Set((state.groups || []).map((g) => g.name))];
+
+  const targetInput = h('input', {
+    id: 'settings-target',
+    type: 'number',
+    min: '0',
+    step: '100',
+    required: true,
+    value: String(current.savings_target ?? 0),
+  });
+
+  const statusMsg = h('span', { class: 'settings-status', role: 'status', 'aria-live': 'polite' });
+  const colorsList = h('div', { class: 'color-list' });
+  const addColorInput = h('input', {
+    type: 'text',
+    list: 'known-categories',
+    placeholder: 'Tilføj bankkategori…',
+    'aria-label': 'Tilføj kategorifarve',
+  });
+  const datalist = h('datalist', { id: 'known-categories' }, knownCategories.map((c) => h('option', { value: c })));
+
+  function renderColors() {
+    colorsList.replaceChildren(
+      ...colors.map((name, i) =>
+        h(
+          'div',
+          { class: 'color-row' },
+          h('span', { class: 'swatch', style: `background: var(--cat-${i + 1})` }),
+          h('input', {
+            type: 'text',
+            value: name,
+            'aria-label': `Kategorifarve ${i + 1}`,
+            oninput: (e) => {
+              colors[i] = e.target.value;
+            },
+          }),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'ghost',
+              onclick: () => {
+                colors.splice(i, 1);
+                renderColors();
+              },
+            },
+            'Fjern'
+          )
+        )
+      )
+    );
+  }
+  renderColors();
+
+  const rulesBody = h('tbody');
+  function renderRules() {
+    rulesBody.replaceChildren(
+      ...rules.map((rule, i) =>
+        h(
+          'tr',
+          { class: i % 2 ? 'alt' : '' },
+          h(
+            'td',
+            null,
+            h('input', {
+              type: 'text',
+              value: rule.bank_category,
+              list: 'known-categories',
+              placeholder: 'fx Løn og pension',
+              'aria-label': `Bankkategori for regel ${i + 1}`,
+              oninput: (e) => {
+                rule.bank_category = e.target.value;
+              },
+            })
+          ),
+          h(
+            'td',
+            null,
+            h('input', {
+              type: 'text',
+              value: rule.bank_subcategory,
+              placeholder: 'Alle underkategorier',
+              'aria-label': `Underkategori for regel ${i + 1}`,
+              oninput: (e) => {
+                rule.bank_subcategory = e.target.value;
+              },
+            })
+          ),
+          h(
+            'td',
+            null,
+            h(
+              'select',
+              {
+                'aria-label': `Type for regel ${i + 1}`,
+                onchange: (e) => {
+                  rule.kind = e.target.value;
+                },
+              },
+              RULE_KINDS.map(([val, label]) => h('option', { value: val, selected: rule.kind === val }, label))
+            )
+          ),
+          h(
+            'td',
+            { class: 'num' },
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ghost',
+                onclick: () => {
+                  rules.splice(i, 1);
+                  renderRules();
+                },
+              },
+              'Fjern'
+            )
+          )
+        )
+      )
+    );
+  }
+  renderRules();
+
+  const saveBtn = h('button', { type: 'submit', class: 'primary' }, 'Gem indstillinger');
+
+  const form = h(
+    'form',
+    {
+      class: 'settings-form',
+      onsubmit: async (event) => {
+        event.preventDefault();
+        const parsed = Number(targetInput.value);
+        if (!Number.isFinite(parsed) || parsed < 0) {
+          showProblem('Indtast et gyldigt mål pr. måned på 0 kr. eller mere.');
+          targetInput.focus();
+          return;
+        }
+        const cleanColors = colors.map((c) => c.trim()).filter(Boolean);
+        const cleanRules = rules
+          .filter((r) => r.bank_category.trim())
+          .map((r) => {
+            const out = { bank_category: r.bank_category.trim(), kind: r.kind };
+            if (r.bank_subcategory.trim()) out.bank_subcategory = r.bank_subcategory.trim();
+            if (r.sign) out.sign = r.sign;
+            return out;
+          });
+        saveBtn.disabled = true;
+        statusMsg.textContent = '';
+        showProblem(null);
+        try {
+          await api('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              savings_target: Math.round(parsed),
+              category_colors: cleanColors,
+              rules: cleanRules,
+            }),
+          });
+          state = await api('/api/state');
+          render();
+          const fresh = document.querySelector('.settings-status');
+          if (fresh) fresh.textContent = 'Indstillinger er gemt.';
+        } catch (error) {
+          showProblem('Kunne ikke gemme indstillinger.', error.message);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      },
+    },
+    h(
+      'section',
+      { class: 'block settings-section' },
+      h('h3', null, 'Opsparingsmål'),
+      h(
+        'div',
+        { class: 'setup-field' },
+        h('label', { for: 'settings-target' }, 'Mål pr. måned (kr.)'),
+        targetInput,
+        h('p', { class: 'muted small' }, 'Hvor meget du gerne vil sætte til side i gennemsnit pr. måned (løn minus forbrug).')
+      )
+    ),
+    h(
+      'section',
+      { class: 'block settings-section' },
+      h('h3', null, 'Kategorifarver (op til 6)'),
+      h('p', { class: 'muted small' }, 'Navnet skal matche topkategorien i Danske Banks app. Øvrige kategorier samles under Andre kategorier.'),
+      colorsList,
+      datalist,
+      h(
+        'div',
+        { class: 'file-row' },
+        addColorInput,
+        h(
+          'button',
+          {
+            type: 'button',
+            onclick: () => {
+              const name = addColorInput.value.trim();
+              if (!name) return;
+              if (colors.length >= 6) {
+                showProblem('Du kan højst vælge 6 kategorifarver.');
+                return;
+              }
+              if (!colors.includes(name)) colors.push(name);
+              addColorInput.value = '';
+              showProblem(null);
+              renderColors();
+            },
+          },
+          'Tilføj farve'
+        )
+      )
+    ),
+    h(
+      'section',
+      { class: 'block settings-section' },
+      h('h3', null, 'Regler for bankens kategorier'),
+      h('p', { class: 'muted small' }, 'Første match vinder. Alt, der ikke rammer en regel, tæller som forbrug.'),
+      h(
+        'div',
+        { class: 'scroll' },
+        h(
+          'table',
+          { class: 'sheet rules-table' },
+          h(
+            'thead',
+            null,
+            h('tr', null, h('th', null, 'Bankkategori'), h('th', null, 'Underkategori (valgfri)'), h('th', null, 'Type'), h('th', { class: 'num' }, ''))
+          ),
+          rulesBody
+        )
+      ),
+      h(
+        'div',
+        { class: 'setup-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            onclick: () => {
+              rules.push({ bank_category: '', bank_subcategory: '', sign: '', kind: 'excluded' });
+              renderRules();
+            },
+          },
+          'Tilføj regel'
+        )
+      )
+    ),
+    h('div', { class: 'setup-actions settings-save' }, saveBtn, statusMsg)
+  );
+
+  return [
+    h(
+      'div',
+      { class: 'period-bar' },
+      h('h2', null, 'Indstillinger'),
+      h('div', { class: 'spacer' }),
+      state.periods.length > 0 && h('button', { type: 'button', class: 'link', onclick: () => go({ view: 'year' }) }, 'Tilbage til oversigt')
+    ),
+    state.workspace &&
+      h('p', { class: 'muted small' }, 'Gemmes i ', h('code', null, state.workspace + '\\config\\overview.json'), ' (kan også redigeres direkte i filen).'),
+    form,
+  ];
+}
+
+const VIEWS = { year: yearView, month: monthView, settings: settingsView };
 
 function setupView() {
   let targetValue = state.target > 0 ? String(state.target) : '4000';
@@ -936,12 +1220,22 @@ function render() {
   tip.hidden = true;
   const main = document.getElementById('main');
   const uploadBtn = document.getElementById('csv-upload-btn');
+  const settingsLink = document.getElementById('settings-link');
   if (uploadBtn) uploadBtn.hidden = !state.configured;
+  if (settingsLink) {
+    settingsLink.hidden = !state.configured;
+    settingsLink.classList.toggle('active', ui.view === 'settings');
+  }
 
   const warnings = state.warnings.map((text) => h('div', { class: 'warning', role: 'alert' }, icon('alert'), h('span', null, text)));
   if (!state.configured) {
     document.title = 'Opsætning · DanskeBankOverview';
     main.replaceChildren(...warnings, setupView());
+    return;
+  }
+  if (ui.view === 'settings') {
+    document.title = 'Indstillinger · DanskeBankOverview';
+    main.replaceChildren(...warnings, ...settingsView().flat().filter(Boolean));
     return;
   }
   if (!state.periods.length) {
